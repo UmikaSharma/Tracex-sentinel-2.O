@@ -1,0 +1,37 @@
+{
+  "active_model_version": "clean_supervised_trio_v4",
+  "source_experiment": "EXP_C2_EXACT50_NO_DOUBLE_WEIGHT",
+  "weights": {
+    "random_forest": 0.65,
+    "lightgbm": 0.3,
+    "logistic_regression": 0.05
+  },
+  "thresholds": {
+    "priority_alert": 0.3468,
+    "surveillance": 0.0888,
+    "f1_optimal_eval_reference": 0.3222
+  },
+  "v4_artifacts": {
+    "random_forest_aml_v4.joblib": {
+      "path": "artifacts\\models\\random_forest_aml_v4.joblib",
+      "size_bytes": 20927545,
+      "sha256": "59bb6e8a16b3118ac0eecb7ffa8344ac31a9f36e746ac4a8bdbd3f06002e1183"
+    },
+    "lightgbm_aml_v4.joblib": {
+      "path": "artifacts\\models\\lightgbm_aml_v4.joblib",
+      "size_bytes": 568348,
+      "sha256": "70680ad8441fb6a44d9cb0a1c8bbc2349a03b0dd516d371967d8916b35cd4d89"
+    },
+    "logistic_baseline_v4.joblib": {
+      "path": "artifacts\\models\\logistic_baseline_v4.joblib",
+      "size_bytes": 1781,
+      "sha256": "2e4a51a6e5ad387a6f19ff7a8f4b2223130025242269df4e45d8ea4aa8dbc3d1"
+    },
+    "lightgbm_aml_v4.txt": {
+      "path": "artifacts\\models\\lightgbm_aml_v4.txt",
+      "size_bytes": 558679,
+      "sha256": "0fa57c9c978aa7c2290a56b8013e2eba2a25a1e63f3975f08c3bf81aff684a57"
+    }
+  },
+  "v3_rollback_backup_dir": "artifacts\\models\\rollback_v3"
+}

@@ -77,6 +77,9 @@ class AMLFeatureEngineer:
         FEATURE_SCHEMA_PATH.parent.mkdir(parents=True, exist_ok=True)
         schema_info = {
             "variant": self.variant,
+            "schema_version": "2.1",
+            "day_of_week_convention": "0=Monday..6=Sunday (ISO weekday - 1, matching Python datetime.weekday())",
+            "receiver_vol_sum_24h_source": "amount_paid (matching PostgreSQL Transaction.amount)",
             "feature_count": len(FEATURE_COLUMNS),
             "features": FEATURE_COLUMNS,
             "payment_format_map": PAYMENT_FORMAT_MAP,
@@ -140,7 +143,7 @@ class AMLFeatureEngineer:
                 CASE WHEN from_bank != to_bank THEN 1 ELSE 0 END as is_cross_bank,
                 CASE WHEN from_account = to_account THEN 1 ELSE 0 END as is_self_transfer,
                 EXTRACT(hour FROM timestamp) as hour_of_day,
-                EXTRACT(dow FROM timestamp) as day_of_week,
+                (EXTRACT(isodow FROM timestamp) - 1) as day_of_week,
                 CASE WHEN EXTRACT(hour FROM timestamp) IN (23, 0, 1, 2, 3, 4) THEN 1 ELSE 0 END as is_night_tx,
                 
                 CASE 
@@ -179,7 +182,7 @@ class AMLFeatureEngineer:
                     RANGE BETWEEN INTERVAL 24 HOUR PRECEDING AND INTERVAL 1 SECOND PRECEDING
                 ) as receiver_tx_count_24h,
 
-                COALESCE(SUM(amount_received) OVER (
+                COALESCE(SUM(amount_paid) OVER (
                     PARTITION BY to_account 
                     ORDER BY timestamp 
                     RANGE BETWEEN INTERVAL 24 HOUR PRECEDING AND INTERVAL 1 SECOND PRECEDING

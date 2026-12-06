@@ -26,8 +26,9 @@ from sqlalchemy import text
 from backend.main import app
 from database.connection import engine
 from backend.services.aml_scorer import AMLScoringService
+from tests.auth_helper import get_authenticated_client
 
-client = TestClient(app)
+client = get_authenticated_client(TestClient(app))
 
 PASS = "✅ PASS"
 FAIL = "❌ FAIL"
@@ -58,7 +59,7 @@ try:
     check("Champion model loads successfully", scorer.model is not None)
     check("Feature schema loaded (20 features)", len(scorer.schema.get("features", [])) == 20, f"{len(scorer.schema.get('features', []))} features")
     check("Alert threshold set correctly", scorer.alert_threshold > 0.0, f"threshold={scorer.alert_threshold}")
-    check("Model version identifier matches", scorer.model_version == "lightgbm_aml_v1")
+    check("Model version identifier matches", scorer.model_version == "clean_supervised_trio_v4")
 except Exception as e:
     check("AMLScoringService initialization", False, str(e))
 
@@ -96,21 +97,21 @@ high_risk_payload = {
     "transaction_id": "TXN-AML-TEST-HIGH-01",
     "sender_id": "ACC-MULE-FANOUT-888",
     "receiver_id": "ACC-SHELL-RECV-999",
-    "amount": 45000.00,
+    "amount": 16897.00,
     "currency": "US Dollar",
     "receiving_currency": "US Dollar",
     "payment_type": "ACH",
     "from_bank": "010",
     "to_bank": "099",
-    "timestamp": "2024-09-15T02:15:00+00:00",
-    "sender_tx_count_24h": 8,
-    "sender_vol_sum_24h": 120000.00,
-    "receiver_tx_count_24h": 14,
-    "receiver_vol_sum_24h": 75000.00,
-    "sender_tx_count_72h": 12,
-    "sender_avg_amount_72h": 15000.00,
-    "sender_entity_type": "Corporation",
-    "receiver_entity_type": "Corporation"
+    "timestamp": "2024-09-15T19:00:00+00:00",
+    "sender_tx_count_24h": 5,
+    "sender_vol_sum_24h": 141836.00,
+    "receiver_tx_count_24h": 0,
+    "receiver_vol_sum_24h": 0.0,
+    "sender_tx_count_72h": 21,
+    "sender_avg_amount_72h": 6754.00,
+    "sender_entity_type": "Partnership",
+    "receiver_entity_type": "Sole Proprietorship"
 }
 
 r = client.post("/transactions/score", json=high_risk_payload)

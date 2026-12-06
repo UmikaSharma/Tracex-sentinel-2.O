@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    background-color: #F8FAFC;
+    color: #0F172A;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    overflow-x: hidden;
+  }
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #F1F5F9;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+  }
+  ::selection {
+    background: rgba(15, 118, 110, 0.15);
+    color: #0F172A;
+  }
+}
+
+@layer components {
+  /* Surface Containers */
+  .sentinel-card {
+    @apply bg-white border border-slate-200 rounded-lg shadow-sm;
+  }
+  .sentinel-card-hover {
+    @apply sentinel-card transition-all duration-200 hover:border-slate-300 hover:shadow-md;
+  }
+
+  /* Risk Badges (Light Institutional Palette) */
+  .badge-critical {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold tracking-wide font-mono;
+    background-color: #FEF2F2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+  }
+  .badge-high {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold tracking-wide font-mono;
+    background-color: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FED7AA;
+  }
+  .badge-medium {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold tracking-wide font-mono;
+    background-color: #FFFBEB;
+    color: #D97706;
+    border: 1px solid #FDE68A;
+  }
+  .badge-low {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold tracking-wide font-mono;
+    background-color: #ECFDF5;
+    color: #059669;
+    border: 1px solid #A7F3D0;
+  }
+
+  /* Status Badges */
+  .badge-pending {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold tracking-wide font-mono;
+    background-color: #FFFBEB;
+    color: #D97706;
+    border: 1px solid #FDE68A;
+  }
+  .badge-escalated {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold tracking-wide font-mono;
+    background-color: #FEF2F2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+  }
+  .badge-reviewed {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold tracking-wide font-mono;
+    background-color: #F0FDFA;
+    color: #0F766E;
+    border: 1px solid #99F6E4;
+  }
+  .badge-dismissed {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold tracking-wide font-mono;
+    background-color: #F1F5F9;
+    color: #64748B;
+    border: 1px solid #E2E8F0;
+  }
+
+  /* Form & Interactive Controls */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-teal-700 hover:bg-teal-800 text-white font-medium text-sm transition-colors duration-150 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-slate-400 font-medium text-sm transition-colors duration-150 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-sm transition-colors duration-150;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-white border border-red-300 text-red-600 hover:bg-red-50 hover:border-red-400 font-medium text-sm transition-colors duration-150;
+  }
+  .input-dark, .input-institutional {
+    @apply w-full bg-white border border-slate-300 rounded-md px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700 transition-colors duration-150;
+  }
+  .select-dark, .select-institutional {
+    @apply input-dark cursor-pointer bg-white;
+  }
+
+  /* Page Structure */
+  .page-header {
+    @apply mb-6 pb-4 border-b border-slate-200;
+  }
+  .page-title {
+    @apply text-2xl font-bold text-slate-900 tracking-tight;
+  }
+  .page-desc {
+    @apply mt-1 text-sm text-slate-500;
+  }
+  .section-title {
+    @apply text-xs font-semibold text-slate-500 uppercase tracking-widest mb-3;
+  }
+}

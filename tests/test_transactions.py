@@ -13,8 +13,9 @@ os.chdir(r"c:\Users\LOQ\OneDrive\Desktop\TraceX-Senitel")
 
 from fastapi.testclient import TestClient
 from backend.main import app
+from tests.auth_helper import get_authenticated_client
 
-client = TestClient(app)
+client = get_authenticated_client(TestClient(app))
 
 PASS = "✅ PASS"
 FAIL = "❌ FAIL"

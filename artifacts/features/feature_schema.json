@@ -1,0 +1,45 @@
+{
+  "variant": "HI-Small",
+  "schema_version": "2.1",
+  "day_of_week_convention": "0=Monday..6=Sunday (ISO weekday - 1, matching Python datetime.weekday())",
+  "receiver_vol_sum_24h_source": "amount_paid (matching PostgreSQL Transaction.amount)",
+  "feature_count": 20,
+  "features": [
+    "log_amount_paid",
+    "amount_diff",
+    "is_cross_currency",
+    "is_cross_bank",
+    "is_self_transfer",
+    "hour_of_day",
+    "day_of_week",
+    "is_night_tx",
+    "payment_format_code",
+    "is_bitcoin",
+    "sender_entity_code",
+    "receiver_entity_code",
+    "entity_mismatch",
+    "sender_tx_count_24h",
+    "sender_vol_sum_24h",
+    "receiver_tx_count_24h",
+    "receiver_vol_sum_24h",
+    "sender_tx_count_72h",
+    "amount_to_avg_ratio",
+    "flow_through_ratio"
+  ],
+  "payment_format_map": {
+    "ACH": 1,
+    "Cheque": 2,
+    "Credit Card": 3,
+    "Cash": 4,
+    "Reinvestment": 5,
+    "Wire": 6,
+    "Bitcoin": 7
+  },
+  "entity_type_map": {
+    "UNKNOWN": 0,
+    "Corporation": 1,
+    "Partnership": 2,
+    "Sole Proprietorship": 3
+  },
+  "target": "Is Laundering"
+}

@@ -2,7 +2,7 @@
 Pydantic schemas for Real-Time AML Transaction Scoring.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, List, Optional
 from pydantic import BaseModel, Field, field_validator
@@ -84,6 +84,21 @@ class TransactionScoreRequest(BaseModel):
     sender_entity_type: Optional[str] = Field(default=None, description="Corporation, Partnership, Sole Proprietorship")
     receiver_entity_type: Optional[str] = Field(default=None, description="Corporation, Partnership, Sole Proprietorship")
 
+    @field_validator("timestamp", mode="before")
+    @classmethod
+    def ensure_utc_timestamp(cls, v: Any) -> datetime:
+        if isinstance(v, str):
+            import dateutil.parser
+            dt = dateutil.parser.parse(v)
+            if dt.tzinfo is None:
+                return dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(timezone.utc)
+        if isinstance(v, datetime):
+            if v.tzinfo is None:
+                return v.replace(tzinfo=timezone.utc)
+            return v.astimezone(timezone.utc)
+        return v
+
     @field_validator("payment_type")
     @classmethod
     def clean_payment_type(cls, v: str) -> str:
@@ -126,14 +141,19 @@ class TransactionScoreResponse(BaseModel):
     Output schema for POST /transactions/score.
     Provides composite decision score, multi-model breakdown, ensemble comparison,
     and orthogonal anomaly detection.
+
+    Governance Notice:
+    risk_score represents the TraceX AML Risk Index (0 to 100, bounded in [0.0, 1.0]).
+    It is a priority ranking index reflecting multi-model consensus suspicion,
+    NOT an unadjusted Bayesian probability of criminal guilt.
     """
     transaction_id: str
-    risk_score: float = Field(..., ge=0.0, le=1.0, description="Primary composite risk score [0, 1]")
+    risk_score: float = Field(..., ge=0.0, le=1.0, description="TraceX AML Risk Index (0 to 100 scale represented in [0.0, 1.0])")
     risk_category: str = Field(..., description="LOW, MEDIUM, HIGH, or CRITICAL")
     alert_triggered: bool = Field(..., description="True if risk score meets or exceeds alert threshold")
     alert_id: Optional[str] = Field(default=None, description="Persisted PostgreSQL alert record ID")
     alert_threshold: float = Field(..., description="Current operating threshold")
-    model_version: str = Field(default="multi_model_sentinel_v2", description="Model identifier")
+    model_version: str = Field(default="clean_supervised_trio_v2", description="Model identifier")
 
     # Multi-model and ensemble breakdowns
     consensus: Optional[ConsensusMetrics] = Field(default=None, description="Inter-model agreement metrics")
@@ -174,3 +194,31 @@ class AlertStatusUpdate(BaseModel):
         examples=["REVIEWED"]
     )
 
+
+
+class InvestigationNoteCreate(BaseModel):
+    """Input schema for creating a persistent analyst note."""
+    content: str = Field(..., min_length=1, max_length=5000, description="Analyst note content")
+    author: Optional[str] = Field(default="Compliance Officer", max_length=100, description="Note author")
+
+    @field_validator("content")
+    @classmethod
+    def validate_content_not_empty(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Note content cannot be empty or whitespace only.")
+        return cleaned
+
+
+class InvestigationNoteResponse(BaseModel):
+    """Output schema for retrieving persistent analyst notes."""
+    note_id: str
+    alert_id: str
+    transaction_id: str
+    content: str
+    created_at: datetime
+    updated_at: datetime
+    author: str
+
+    class Config:
+        from_attributes = True

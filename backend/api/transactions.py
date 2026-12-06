@@ -13,6 +13,8 @@ Endpoints:
 """
 
 import json
+import uuid
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -20,7 +22,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from database.connection import get_db
-from database.models import Alert, Transaction
+from database.models import Alert, Transaction, InvestigationNote, User
+from backend.api.deps import require_roles
 from backend.schemas.transaction import (
     DeleteResponse,
     TransactionCreate,
@@ -31,6 +34,8 @@ from backend.schemas.scoring import (
     AlertStatusUpdate,
     TransactionScoreRequest,
     TransactionScoreResponse,
+    InvestigationNoteCreate,
+    InvestigationNoteResponse,
 )
 from backend.services.aml_scorer import AMLScoringService
 
@@ -294,6 +299,74 @@ def update_alert_status(
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# POST /transactions/alerts/{alert_id}/notes (Add Investigation Note)
+# ─────────────────────────────────────────────────────────────────────────────
+@router.post(
+    "/alerts/{alert_id}/notes",
+    response_model=InvestigationNoteResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Add an analyst note to an alert / investigation",
+)
+def create_investigation_note(
+    alert_id: str,
+    note_data: InvestigationNoteCreate,
+    db: Session = Depends(get_db),
+):
+    alert = db.query(Alert).filter(Alert.alert_id == alert_id).first()
+    if not alert:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Alert '{alert_id}' not found.",
+        )
+
+    now = datetime.now(timezone.utc)
+    note_id = f"NOTE-{uuid.uuid4().hex[:12].upper()}"
+
+    new_note = InvestigationNote(
+        note_id=note_id,
+        alert_id=alert.alert_id,
+        transaction_id=alert.transaction_id,
+        content=note_data.content,
+        created_at=now,
+        updated_at=now,
+        author=note_data.author or "Compliance Officer",
+    )
+    db.add(new_note)
+    db.commit()
+    db.refresh(new_note)
+    return new_note
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# GET /transactions/alerts/{alert_id}/notes (List Investigation Notes)
+# ─────────────────────────────────────────────────────────────────────────────
+@router.get(
+    "/alerts/{alert_id}/notes",
+    response_model=List[InvestigationNoteResponse],
+    status_code=status.HTTP_200_OK,
+    summary="Get all analyst notes for an alert / investigation",
+)
+def list_investigation_notes(
+    alert_id: str,
+    db: Session = Depends(get_db),
+):
+    alert = db.query(Alert).filter(Alert.alert_id == alert_id).first()
+    if not alert:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Alert '{alert_id}' not found.",
+        )
+
+    notes = (
+        db.query(InvestigationNote)
+        .filter(InvestigationNote.alert_id == alert_id)
+        .order_by(InvestigationNote.created_at.desc())
+        .all()
+    )
+    return notes
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # GET /transactions/{transaction_id}
 # ─────────────────────────────────────────────────────────────────────────────
 @router.get(
@@ -332,6 +405,7 @@ def get_transaction(
 )
 def delete_transaction(
     transaction_id: str,
+    current_user: User = Depends(require_roles("ADMIN", "SUPER_ADMIN")),
     db: Session = Depends(get_db),
 ):
     transaction = db.query(Transaction).filter(

@@ -31,5 +31,5 @@ VARIANTS = [
 ]
 
 # Database Configuration
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg2://tracex_app:Password@localhost:5432/tracex_sentinel")
+DATABASE_URL = os.getenv("DATABASE_URL")
 

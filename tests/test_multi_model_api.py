@@ -23,8 +23,9 @@ os.chdir(r"c:\Users\LOQ\OneDrive\Desktop\TraceX-Senitel")
 
 from fastapi.testclient import TestClient
 from backend.main import app
+from tests.auth_helper import get_authenticated_client
 
-client = TestClient(app)
+client = get_authenticated_client(TestClient(app))
 
 PASS = "✅ PASS"
 FAIL = "❌ FAIL"
@@ -47,21 +48,21 @@ payload = {
     "transaction_id": "TXN-MM-TEST-001",
     "sender_id": "ACC-MULE-FANOUT-888",
     "receiver_id": "ACC-SHELL-RECV-999",
-    "amount": 45000.00,
+    "amount": 16897.00,
     "currency": "US Dollar",
     "receiving_currency": "US Dollar",
     "payment_type": "ACH",
     "from_bank": "010",
     "to_bank": "099",
-    "timestamp": "2024-09-15T02:15:00+00:00",
-    "sender_tx_count_24h": 8,
-    "sender_vol_sum_24h": 120000.00,
-    "receiver_tx_count_24h": 14,
-    "receiver_vol_sum_24h": 75000.00,
-    "sender_tx_count_72h": 12,
-    "sender_avg_amount_72h": 15000.00,
-    "sender_entity_type": "Corporation",
-    "receiver_entity_type": "Corporation"
+    "timestamp": "2024-09-15T19:00:00+00:00",
+    "sender_tx_count_24h": 5,
+    "sender_vol_sum_24h": 141836.00,
+    "receiver_tx_count_24h": 0,
+    "receiver_vol_sum_24h": 0.0,
+    "sender_tx_count_72h": 21,
+    "sender_avg_amount_72h": 6754.00,
+    "sender_entity_type": "Partnership",
+    "receiver_entity_type": "Sole Proprietorship"
 }
 
 r = client.post("/transactions/score", json=payload)

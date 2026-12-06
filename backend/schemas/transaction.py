@@ -7,8 +7,9 @@ Pydantic schemas ka kaam hai:
 - SQLAlchemy ORM models se alag rakha hai — clean separation of concerns.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
+from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -66,6 +67,21 @@ class TransactionCreate(BaseModel):
         description="Payment method type",
         examples=["NEFT"]
     )
+
+    @field_validator("timestamp", mode="before")
+    @classmethod
+    def ensure_utc_timestamp(cls, v: Any) -> datetime:
+        if isinstance(v, str):
+            import dateutil.parser
+            dt = dateutil.parser.parse(v)
+            if dt.tzinfo is None:
+                return dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(timezone.utc)
+        if isinstance(v, datetime):
+            if v.tzinfo is None:
+                return v.replace(tzinfo=timezone.utc)
+            return v.astimezone(timezone.utc)
+        return v
 
     @field_validator("currency")
     @classmethod

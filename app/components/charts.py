@@ -96,7 +96,16 @@ def create_timeline_chart(transactions: List[Dict[str, Any]], title: str = "Tran
         fig.update_layout(get_plotly_layout("Timestamp Not Available", height=260))
         return fig
 
-    df["dt"] = pd.to_datetime(df["timestamp"])
+    df["dt"] = pd.to_datetime(df["timestamp"], utc=True, format="mixed", errors="coerce")
+    invalid_count = df["dt"].isna().sum()
+    if invalid_count > 0:
+        import logging
+        logging.getLogger("tracex").warning(f"Coerced {invalid_count} invalid timestamps to NaT in timeline chart.")
+        df = df.dropna(subset=["dt"])
+    if df.empty:
+        fig = go.Figure()
+        fig.update_layout(get_plotly_layout("No Valid Timestamps Available", height=260))
+        return fig
     df = df.sort_values("dt")
     # Group by hourly or daily bucket
     df["period"] = df["dt"].dt.floor("h")
